@@ -34,7 +34,7 @@ $("create-form").onsubmit=async e=>{e.preventDefault();const type=e.currentTarge
 $("profile-btn").onclick=()=>$("profile-dialog").showModal();
 $("profile-form").onsubmit=async e=>{e.preventDefault();const {data,error}=await supabase.from("profiles").update({username:$("profile-name").value.trim(),bio:$("profile-bio").value.trim()}).eq("id",user.id).select().single();if(error)return toast(error.message);profile=data;renderProfile();$("profile-dialog").close();toast("Profile updated.");};
 $("signout-btn").onclick=async()=>{await supabase.auth.signOut();};
-$("invite-btn").onclick=async()=>{const url=location.origin+location.pathname+"?server="+currentServer.id;try{await navigator.clipboard.writeText(url);toast("Community link copied.");}catch{toast(url);}};
+$("invite-btn").onclick=()=>toast("Invite links are not enabled yet. Share the repository or add invite-link support before inviting members.");
 $("members-toggle").onclick=()=>{membersVisible=!membersVisible;$("members-panel").classList.toggle("closed",!membersVisible);$("app").classList.toggle("members-hidden",!membersVisible);};
 async function loadMembers(){if(!currentServer)return;const {data,error}=await supabase.from("server_members").select("user_id,profiles(username,bio)").eq("server_id",currentServer.id);if(error)return;const list=(data||[]).map(x=>({id:x.user_id,...x.profiles}));$("member-count").textContent=list.length;$("member-list").innerHTML=list.map(p=>personHTML(p)).join("");$("online-list").innerHTML=list.slice(0,12).map(p=>personHTML(p)).join("");}
 function personHTML(p){return `<div class="person-item"><div class="avatar small">${esc(initials(p.username||"M"))}</div><span>${esc(p.username||"Member")}</span>${p.id===user.id?'<span class="status-dot"></span>':""}</div>`;}
