@@ -22,9 +22,6 @@ function initSettings(){
 }
 function initWindowControls(){
  let z=60;document.querySelectorAll(".os-window").forEach(w=>w.addEventListener("pointerdown",()=>w.style.zIndex=String(++z)));
- document.querySelectorAll("[data-maximize]").forEach(b=>b.addEventListener("click",()=>{const w=$(b.dataset.maximize);w.classList.toggle("maximized");if(!w.classList.contains("maximized")){w.style.left="";w.style.top="";w.style.transform=""}}));
- document.querySelectorAll("[data-minimize]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.minimize).classList.add("minimized")));
- document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.close;$(id).classList.add("hidden");$("task-"+id.replace("-window",""))?.remove()}));
  document.querySelectorAll(".window-titlebar[data-drag]").forEach(bar=>{let drag=false,sx=0,sy=0,l=0,t=0;bar.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button")||matchMedia("(max-width:620px)").matches)return;const w=$(bar.dataset.drag);if(w.classList.contains("maximized"))return;const r=w.getBoundingClientRect();drag=true;sx=e.clientX;sy=e.clientY;l=r.left;t=r.top;bar.setPointerCapture(e.pointerId)});bar.addEventListener("pointermove",e=>{if(!drag)return;const w=$(bar.dataset.drag);w.style.left=Math.max(0,Math.min(innerWidth-180,l+e.clientX-sx))+"px";w.style.top=Math.max(38,Math.min(innerHeight-90,t+e.clientY-sy))+"px";w.style.transform="none"});bar.addEventListener("pointerup",()=>drag=false);bar.addEventListener("pointercancel",()=>drag=false)});
 }
 function initDesktop(){
