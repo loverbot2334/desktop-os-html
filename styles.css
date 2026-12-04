@@ -18,3 +18,46 @@
 .desktop[data-icon-size="large"] .desktop-app-icon{width:58px;height:58px}
 .desktop[data-icon-size="compact"] .desktop-icon{gap:4px}
 .desktop[data-icon-size="large"] .desktop-icon{gap:10px}
+
+/* NEXUS shell controls, desktop families and responsive layouts */
+.search-hidden{display:none!important}
+.desktop{min-height:100dvh;overflow:hidden}
+.desktop.family-windows .taskbar{background:#171923dd;backdrop-filter:blur(22px);border:1px solid #ffffff20;border-radius:12px}
+.desktop.family-windows .start-button{border-radius:8px}
+.desktop.family-macos .taskbar{display:flex;gap:8px;padding:8px 14px;background:#e6e6efcf;color:#252532;backdrop-filter:blur(24px);box-shadow:0 10px 40px #0004}
+.desktop.family-macos .start-button{background:transparent;color:#252532}
+.desktop.family-macos .window-controls{flex-direction:row-reverse}
+.desktop.family-macos .window-controls button{width:12px;height:12px;border-radius:50%;font-size:0;padding:0;background:#ff605c}
+.desktop.family-macos .window-controls button[data-minimize]{background:#ffbd44}
+.desktop.family-macos .window-controls button[data-maximize]{background:#00ca4e}
+.desktop.family-linux .taskbar{border-radius:4px;background:#171923ee;border-top:2px solid var(--accent)}
+.os-window{transition:box-shadow .16s ease,border-radius .16s ease}
+.os-window.window-focused{box-shadow:0 26px 90px #0009,0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent)}
+.os-window.maximized{left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;border-radius:0!important}
+.window-controls button{min-width:29px;min-height:25px}
+.window-controls button:focus-visible,.taskbar button:focus-visible,.desktop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.desktop .taskbar-apps button.task-active{background:color-mix(in srgb,var(--accent) 25%,transparent);box-shadow:inset 0 -2px var(--accent)}
+@media(max-width:900px){.chat-window .app{grid-template-columns:58px 190px minmax(0,1fr)}.chat-window .members-panel{display:none}}
+@media(max-width:760px){
+ .desktop-topbar{display:none}.desktop-icons{top:12px;left:10px;right:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.desktop-icon{width:100%;min-height:76px}.welcome-widget{display:none}
+ .app-windows{inset:0 0 66px 0}
+ .os-window,.utility-window,.chat-window{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;border-radius:0!important;transform:none!important}
+ .window-titlebar{height:48px;flex-basis:48px;padding:0 12px}.window-controls button{min-width:36px;min-height:34px}
+ .taskbar{left:8px!important;right:8px!important;bottom:7px!important;width:auto!important;max-width:none!important;height:54px!important;transform:none!important;border-radius:16px!important;justify-content:space-between}
+ .taskbar .start-button b{display:none}.taskbar-apps{flex:1;overflow-x:auto}
+ .start-menu{left:8px!important;right:8px!important;bottom:68px!important;width:auto!important;max-width:none!important;transform:none!important}
+ .chat-window .app{grid-template-columns:52px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);height:100%;min-height:0}
+ .chat-window .server-rail{grid-column:1;grid-row:1;overflow:auto}.chat-window .channel-sidebar{grid-column:2;grid-row:1;min-width:0}
+ .chat-window .chat-area{display:none}.chat-window .app.mobile-chat-channel .channel-sidebar{display:none}
+ .chat-window .app.mobile-chat-channel .chat-area{display:flex;grid-column:1/-1;grid-row:1}.chat-window .app.mobile-chat-channel .server-rail{display:none}
+ .chat-window .members-panel{display:none!important}.chat-window .chat-header{padding:0 12px}.chat-window .messages{padding:10px 12px}
+ .chat-window .composer-wrap{padding:8px 10px 12px}.chat-window .composer-hint{display:none}
+ .settings-content{grid-template-columns:1fr;gap:10px}.settings-nav{border:0;border-bottom:1px solid #ffffff15;flex-direction:row;flex-wrap:wrap}.settings-nav>b{width:100%}
+}
+@media(max-width:420px){
+ .desktop-icons{grid-template-columns:repeat(3,minmax(0,1fr))}.window-title{gap:6px;font-size:10px}.window-subtitle{display:none}
+ .utility-content{padding:14px}.chat-window .app{grid-template-columns:46px minmax(0,1fr)!important}
+ .chat-window .server-rail{padding:8px 0}.chat-window .server-dot,.chat-window .server-add,.chat-window .rail-icon{width:36px;height:36px}
+ .chat-window .profile-dock{padding:8px 6px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
