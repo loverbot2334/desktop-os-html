@@ -45,4 +45,18 @@ function initDesktop(){
  $("notification-btn")?.addEventListener("click",()=>{const x=$("toast");if(x){x.textContent="You're all caught up.";x.classList.add("show");setTimeout(()=>x.classList.remove("show"),2200)}});
  $("taskbar-apps")?.addEventListener("click",e=>{const b=e.target.closest("[data-task-app]");if(!b)return;const w=$(b.dataset.taskApp+"-window");if(!w)return;if(w.classList.contains("minimized")||w.classList.contains("hidden"))focusWindow(w);else minimizeWindow(w)});
 }
-document.addEventListener("DOMContentLoaded",()=>{initSettings();initWindowControls();initDesktop()});
+
+function initBrowser(){
+ const form=$("browser-form"),input=$("browser-url"),frame=$("browser-frame"),notice=$("browser-notice");if(!form||!input||!frame)return;
+ let history=[],index=-1;
+ const normalize=value=>{let q=value.trim();if(!q)return "";if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(q)){if(q.includes(".")&&!q.includes(" "))q="https://"+q;else q="https://www.google.com/search?q="+encodeURIComponent(q)}return q};
+ const navigate=(value,record=true)=>{const url=normalize(value);if(!url)return;try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))throw new Error("Only HTTP and HTTPS websites are supported.");frame.src=parsed.href;input.value=parsed.href;if(record){history=history.slice(0,index+1);history.push(parsed.href);index=history.length-1}notice.textContent="Loading "+parsed.hostname+". If the site refuses to display, choose Open in new tab."}catch(error){notice.textContent=error.message}};
+ form.addEventListener("submit",e=>{e.preventDefault();navigate(input.value)});
+ $("browser-back").onclick=()=>{if(index>0){index--;navigate(history[index],false)}};
+ $("browser-forward").onclick=()=>{if(index<history.length-1){index++;navigate(history[index],false)}};
+ $("browser-reload").onclick=()=>{if(frame.src)frame.src=frame.src};
+ $("browser-open-tab").onclick=()=>{const url=normalize(input.value||frame.src);if(url)window.open(url,"_blank","noopener,noreferrer")};
+ frame.addEventListener("load",()=>{try{notice.textContent="Page loaded. Some sites restrict embedded browsing."}catch{}});
+}
+
+document.addEventListener("DOMContentLoaded",()=>{initSettings();initWindowControls();initDesktop();initBrowser()});
