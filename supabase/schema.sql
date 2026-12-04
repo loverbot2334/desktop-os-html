@@ -45,6 +45,11 @@ create index if not exists server_members_user_idx on public.server_members(user
 create or replace function public.is_server_member(target_server uuid)
 returns boolean language sql stable security definer set search_path=public
 as $$ select exists(select 1 from public.server_members where server_id=target_server and user_id=auth.uid()) $$;
+create or replace function public.is_server_owner(target_server uuid)
+returns boolean language sql stable security definer set search_path=public
+as $ select exists(select 1 from public.servers where id=target_server and owner_id=auth.uid()) $;
+revoke all on function public.is_server_owner(uuid) from public;
+grant execute on function public.is_server_owner(uuid) to authenticated;
 create or replace function public.is_channel_member(target_channel uuid)
 returns boolean language sql stable security definer set search_path=public
 as $$ select exists(select 1 from public.channels c join public.server_members sm on sm.server_id=c.server_id where c.id=target_channel and sm.user_id=auth.uid()) $$;
@@ -68,7 +73,7 @@ create policy "owners update servers" on public.servers for update to authentica
 drop policy if exists "members read memberships" on public.server_members;
 create policy "members read memberships" on public.server_members for select to authenticated using (public.is_server_member(server_id) or user_id=auth.uid());
 drop policy if exists "users join themselves" on public.server_members;
-create policy "users join themselves" on public.server_members for insert to authenticated with check (user_id=auth.uid() and exists(select 1 from public.servers s where s.id=server_id and s.owner_id=auth.uid()));
+create policy "users join themselves" on public.server_members for insert to authenticated with check (user_id=auth.uid() and public.is_server_owner(server_id));
 drop policy if exists "members read channels" on public.channels;
 create policy "members read channels" on public.channels for select to authenticated using (public.is_server_member(server_id));
 drop policy if exists "members create channels" on public.channels;
