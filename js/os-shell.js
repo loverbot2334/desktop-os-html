@@ -3,32 +3,46 @@ const families={nexus:["NEXUS Original"],windows:["Windows 11","Windows 10","Win
 const themes=[["Violet","#9b8cff","#6f5ce7"],["Ocean","#69c8e8","#347bbd"],["Rose","#f29ab7","#bb557d"],["Emerald","#6ad6a5","#278b69"],["Amber","#f0bd72","#b87932"],["Mono","#c4c5d0","#696b7c"],["Cyber","#55e6dd","#8b4cf5"],["Sunset","#ff9d75","#c34e8a"]];
 const wallpapers=[["Aurora","assets/wallpapers/aurora.svg"],["Violet Dusk","assets/wallpapers/violet-dusk.svg"],["Ocean Depth","assets/wallpapers/ocean.svg"],["Solar Flare","assets/wallpapers/solar.svg"],["Midnight Grid","assets/wallpapers/grid.svg"],["Mountain Mist","assets/wallpapers/mountain.svg"],["Rose Nebula","assets/wallpapers/rose.svg"],["Emerald Flow","assets/wallpapers/emerald.svg"]];
 const get=(k,d)=>{try{return localStorage.getItem("nexus-os-"+k)||d}catch{return d}},set=(k,v)=>{try{localStorage.setItem("nexus-os-"+k,v)}catch{}};
-function family(f,v){desktop.classList.remove("family-windows","family-macos","family-linux");if(f!=="nexus")desktop.classList.add("family-"+f);set("family",f);set("version",v)}
+let z=100;
+function family(f,v){desktop.classList.remove("family-windows","family-macos","family-linux");if(f!=="nexus")desktop.classList.add("family-"+f);desktop.dataset.family=f;desktop.dataset.release=v;set("family",f);set("version",v)}
 function theme(n,a,b){root.style.setProperty("--accent",a);root.style.setProperty("--accent2",b);set("theme",n);document.querySelectorAll(".theme-swatch").forEach(x=>x.classList.toggle("active",x.dataset.theme===n))}
 function wallpaper(u){root.style.setProperty("--desktop-wallpaper","url('"+u.replace(/['()\\]/g,"")+"') center / cover no-repeat");set("wallpaper",u);document.querySelectorAll(".wallpaper-choice").forEach(x=>x.classList.toggle("active",x.dataset.wallpaper===u))}
+function focusWindow(w){if(!w)return;w.classList.remove("hidden","minimized");w.style.zIndex=String(++z);document.querySelectorAll(".os-window").forEach(x=>x.classList.toggle("window-focused",x===w));document.querySelectorAll("[data-task-app]").forEach(x=>x.classList.toggle("task-active",x.dataset.taskApp===w.id.replace("-window","")))}
+function minimizeWindow(w){if(!w)return;w.classList.add("minimized");document.querySelectorAll("[data-task-app]").forEach(x=>x.classList.remove("task-active"))}
+function closeWindow(w){if(!w)return;w.classList.add("hidden");w.classList.remove("minimized","maximized");w.style.removeProperty("left");w.style.removeProperty("top");w.style.removeProperty("transform");$("task-"+w.id.replace("-window",""))?.remove()}
+function maximizeWindow(w){if(!w)return;const restore=w.classList.contains("maximized");w.classList.toggle("maximized",!restore);if(restore){w.style.removeProperty("left");w.style.removeProperty("top");w.style.removeProperty("transform")}else{w.style.left="0";w.style.top="0";w.style.transform="none"}focusWindow(w)}
 function initSettings(){
  const f=$("os-family"),v=$("os-version"),sw=$("theme-swatches"),wg=$("wallpaper-grid");if(!f||!v||!sw||!wg)return;
- const fill=()=>{v.innerHTML=families[f.value].map(x=>"<option>"+x+"</option>").join("");family(f.value,v.value)};
+ const fill=()=>{v.innerHTML=families[f.value].map(x=>'<option value="'+x+'">'+x+'</option>').join("");family(f.value,v.value)};
  f.value=get("family","nexus");fill();v.value=get("version",v.value);family(f.value,v.value);f.onchange=fill;v.onchange=()=>family(f.value,v.value);
  sw.innerHTML=themes.map(([n,a,b])=>'<button class="theme-swatch" title="'+n+'" aria-label="'+n+'" data-theme="'+n+'" data-a="'+a+'" data-b="'+b+'" style="background:linear-gradient(135deg,'+a+','+b+')"></button>').join("");
- sw.querySelectorAll("button").forEach(x=>x.onclick=()=>theme(x.dataset.theme,x.dataset.a,x.dataset.b));const t=themes.find(x=>x[0]===get("theme","Violet"))||themes[0];theme(...t);
+ sw.querySelectorAll("button").forEach(x=>x.onclick=()=>theme(x.dataset.theme,x.dataset.a,x.dataset.b));theme(...(themes.find(x=>x[0]===get("theme","Violet"))||themes[0]));
  wg.innerHTML=wallpapers.map(([n,u])=>'<button class="wallpaper-choice" title="'+n+'" data-wallpaper="'+u+'" style="background-image:url('+u+')"></button>').join("");
  wg.querySelectorAll("button").forEach(x=>x.onclick=()=>wallpaper(x.dataset.wallpaper));wallpaper(get("wallpaper",wallpapers[0][1]));
  $("apply-wallpaper").onclick=()=>{const u=$("custom-wallpaper").value.trim();if(!/^https:\/\//i.test(u)){alert("Enter a valid HTTPS image URL.");return}wallpaper(u)};
  $("icon-size").value=get("icons","normal");desktop.dataset.iconSize=$("icon-size").value;$("icon-size").onchange=e=>{desktop.dataset.iconSize=e.target.value;set("icons",e.target.value)};
  $("reduce-motion").checked=get("reduce-motion","false")==="true";desktop.classList.toggle("reduce-motion",$("reduce-motion").checked);$("reduce-motion").onchange=e=>{desktop.classList.toggle("reduce-motion",e.target.checked);set("reduce-motion",String(e.target.checked))};
  document.querySelectorAll("[data-settings-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-settings-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("[data-settings-panel]").forEach(x=>x.classList.toggle("hidden",x.dataset.settingsPanel!==b.dataset.settingsTab))});
- $("reset-layout").onclick=()=>{document.querySelectorAll(".os-window").forEach(w=>{w.classList.remove("maximized","minimized");w.style.left="";w.style.top="";w.style.transform=""});desktop.dataset.iconSize="normal";$("icon-size").value="normal";set("icons","normal")};
+ $("reset-layout").onclick=()=>{document.querySelectorAll(".os-window").forEach(w=>{w.classList.remove("maximized","minimized");w.style.removeProperty("left");w.style.removeProperty("top");w.style.removeProperty("transform")});desktop.dataset.iconSize="normal";$("icon-size").value="normal";set("icons","normal")};
 }
 function initWindowControls(){
- let z=60;document.querySelectorAll(".os-window").forEach(w=>w.addEventListener("pointerdown",()=>w.style.zIndex=String(++z)));
- document.querySelectorAll(".window-titlebar[data-drag]").forEach(bar=>{let drag=false,sx=0,sy=0,l=0,t=0;bar.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button")||matchMedia("(max-width:620px)").matches)return;const w=$(bar.dataset.drag);if(w.classList.contains("maximized"))return;const r=w.getBoundingClientRect();drag=true;sx=e.clientX;sy=e.clientY;l=r.left;t=r.top;bar.setPointerCapture(e.pointerId)});bar.addEventListener("pointermove",e=>{if(!drag)return;const w=$(bar.dataset.drag);w.style.left=Math.max(0,Math.min(innerWidth-180,l+e.clientX-sx))+"px";w.style.top=Math.max(38,Math.min(innerHeight-90,t+e.clientY-sy))+"px";w.style.transform="none"});bar.addEventListener("pointerup",()=>drag=false);bar.addEventListener("pointercancel",()=>drag=false)});
+ document.querySelectorAll(".os-window").forEach(w=>w.addEventListener("pointerdown",()=>focusWindow(w)));
+ document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();closeWindow($(b.dataset.close))}));
+ document.querySelectorAll("[data-minimize]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();minimizeWindow($(b.dataset.minimize))}));
+ document.querySelectorAll("[data-maximize]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();maximizeWindow($(b.dataset.maximize))}));
+ document.querySelectorAll(".window-titlebar[data-drag]").forEach(bar=>{const w=$(bar.dataset.drag);let drag=false,sx=0,sy=0,left=0,top=0;
+  bar.addEventListener("dblclick",e=>{if(!e.target.closest("button"))maximizeWindow(w)});
+  bar.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button")||matchMedia("(max-width:760px)").matches||w.classList.contains("maximized"))return;focusWindow(w);const r=w.getBoundingClientRect();drag=true;sx=e.clientX;sy=e.clientY;left=r.left;top=r.top;bar.setPointerCapture(e.pointerId)});
+  bar.addEventListener("pointermove",e=>{if(!drag)return;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,left+e.clientX-sx))+"px";w.style.top=Math.max(28,Math.min(innerHeight-80,top+e.clientY-sy))+"px";w.style.transform="none"});
+  const stop=()=>drag=false;bar.addEventListener("pointerup",stop);bar.addEventListener("pointercancel",stop);
+ });
 }
 function initDesktop(){
  $("start-search-input")?.addEventListener("input",e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".start-apps [data-open]").forEach(b=>b.classList.toggle("search-hidden",!b.textContent.toLowerCase().includes(q)))});
- $("taskbar-show-desktop")?.addEventListener("click",()=>document.querySelectorAll(".os-window").forEach(w=>w.classList.add("minimized")));
- $("quick-settings-btn")?.addEventListener("click",()=>{$("settings-window").classList.remove("hidden","minimized");document.querySelector('[data-settings-tab="appearance"]')?.click()});
+ $("taskbar-show-desktop")?.addEventListener("click",()=>document.querySelectorAll(".os-window").forEach(w=>minimizeWindow(w)));
+ $("quick-settings-btn")?.addEventListener("click",()=>{focusWindow($("settings-window"));document.querySelector('[data-settings-tab="appearance"]')?.click()});
  $("system-menu-btn")?.addEventListener("click",()=>$("start-menu").classList.toggle("hidden"));
  $("notification-btn")?.addEventListener("click",()=>{const x=$("toast");if(x){x.textContent="You're all caught up.";x.classList.add("show");setTimeout(()=>x.classList.remove("show"),2200)}});
+ $("taskbar-apps")?.addEventListener("click",e=>{const b=e.target.closest("[data-task-app]");if(!b)return;const w=$(b.dataset.taskApp+"-window");if(!w)return;if(w.classList.contains("minimized")||w.classList.contains("hidden"))focusWindow(w);else minimizeWindow(w)});
 }
 document.addEventListener("DOMContentLoaded",()=>{initSettings();initWindowControls();initDesktop()});
