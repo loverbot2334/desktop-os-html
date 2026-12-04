@@ -43,7 +43,8 @@ function initDesktop(){
  $("quick-settings-btn")?.addEventListener("click",()=>{focusWindow($("settings-window"));document.querySelector('[data-settings-tab="appearance"]')?.click()});
  $("system-menu-btn")?.addEventListener("click",()=>$("start-menu").classList.toggle("hidden"));
  $("notification-btn")?.addEventListener("click",()=>{const x=$("toast");if(x){x.textContent="You're all caught up.";x.classList.add("show");setTimeout(()=>x.classList.remove("show"),2200)}});
- $("taskbar-apps")?.addEventListener("click",e=>{const b=e.target.closest("[data-task-app]");if(!b)return;const w=$(b.dataset.taskApp+"-window");if(!w)return;if(w.classList.contains("minimized")||w.classList.contains("hidden"))focusWindow(w);else minimizeWindow(w)});\n $("mobile-chat-back")?.addEventListener("click",()=>$("app").classList.remove("mobile-chat-channel"));
+ $("taskbar-apps")?.addEventListener("click",e=>{const b=e.target.closest("[data-task-app]");if(!b)return;const w=$(b.dataset.taskApp+"-window");if(!w)return;if(w.classList.contains("minimized")||w.classList.contains("hidden"))focusWindow(w);else minimizeWindow(w)});
+ $("mobile-chat-back")?.addEventListener("click",()=>$("app").classList.remove("mobile-chat-channel"));
 }
 
 function initBrowser(){
