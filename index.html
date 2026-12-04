@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101116"><meta name="description" content="NEXUS — a real-time place to talk, build communities, and stay close.">
+  <title>NEXUS — Community Chat</title><link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="brand-mark">N</div><p class="eyebrow">YOUR PEOPLE. YOUR SPACE.</p><h1>Make room<br>for <span>better</span> conversations.</h1><p class="muted">A home for your communities, ideas, and late-night conversations.</p><div class="auth-pills"><span>✳ Real-time chat</span><span>⌁ Your communities</span><span>◈ Your identity</span></div></div>
+    <div class="auth-panel"><div class="auth-mobile-brand">NEXUS</div><div class="auth-card"><p class="eyebrow">WELCOME TO NEXUS</p><h2 id="auth-title">Sign in</h2><p class="muted" id="auth-subtitle">Good to have you back.</p>
+      <form id="auth-form"><label>Email<input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>Password<input id="auth-password" type="password" minlength="6" autocomplete="current-password" placeholder="At least 6 characters" required></label><label id="username-wrap" class="hidden">Display name<input id="auth-username" maxlength="32" placeholder="What should people call you?"></label><button class="primary-btn full" id="auth-submit">Sign in</button></form>
+      <p class="auth-switch"><span id="auth-switch-text">New to NEXUS?</span> <button id="auth-switch" class="text-btn">Create account</button></p><p class="tiny muted">By continuing, you agree to be respectful and keep your community safe.</p>
+    </div><p class="tiny muted auth-foot">NEXUS is community software. You control your spaces.</p></div>
+  </section>
+  <main id="app" class="app hidden">
+    <aside class="server-rail"><div class="rail-logo" title="NEXUS">N</div><div class="rail-divider"></div><div id="server-list" class="server-list"></div><button id="add-server" class="server-add" title="Create a community">+</button><div class="rail-bottom"><button id="explore-btn" class="rail-icon" title="Explore">⌕</button></div></aside>
+    <aside class="channel-sidebar"><div class="workspace-head"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>NEXUS</h2></div><button id="workspace-menu" class="icon-btn" title="Workspace menu">···</button></div><div class="server-title"><span id="current-server-name">Your community</span><button id="invite-btn" class="tiny-action">Invite</button></div>
+      <div class="side-scroll"><div class="side-label">CHANNELS <button id="add-channel" title="Add channel">+</button></div><div id="channel-list"></div><div class="side-label people-label">YOUR PEOPLE</div><div id="online-list"></div></div>
+      <div class="profile-dock"><div class="avatar" id="my-avatar">?</div><div class="profile-copy"><b id="my-name">Loading</b><span id="my-status">Online</span></div><button id="profile-btn" class="icon-btn" title="Edit profile">⚙</button><button id="signout-btn" class="icon-btn" title="Sign out">↪</button></div>
+    </aside>
+    <section class="chat-area"><header class="chat-header"><div class="channel-heading"><span class="hash">#</span><div><h2 id="channel-name">general</h2><p id="channel-topic">The place where it all begins.</p></div></div><div class="header-actions"><div class="live-pill"><i></i> LIVE</div><button id="members-toggle" class="icon-btn" title="Toggle members">♙</button><button id="search-btn" class="icon-btn" title="Search messages">⌕</button></div></header>
+      <div id="welcome-panel" class="welcome-panel"><div class="welcome-symbol">✳</div><p class="eyebrow">THE CONVERSATION STARTS HERE</p><h1>Welcome to <span id="welcome-channel">#general</span></h1><p>This is the beginning of this channel. Say hello, share something, or start a new thread.</p></div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div class="composer-wrap"><div id="reply-banner" class="reply-banner hidden"></div><form id="message-form" class="composer"><button type="button" id="attach-btn" class="composer-tool" title="Attach image">＋</button><input id="file-input" type="file" accept="image/*" hidden><textarea id="message-input" rows="1" maxlength="4000" placeholder="Message #general"></textarea><button type="button" id="emoji-btn" class="composer-tool" title="Add reaction">☺</button><button class="send-btn" title="Send message">↑</button></form><div class="composer-hint">Enter to send · Shift + Enter for a new line</div></div>
+    </section>
+    <aside id="members-panel" class="members-panel"><div class="members-head"><b>Members</b><span id="member-count">0</span></div><div id="member-list"></div></aside>
+  </main>
+  <dialog id="create-dialog" class="modal"><form method="dialog" id="create-form"><button class="modal-close" value="cancel">×</button><p class="eyebrow">GROW YOUR CORNER</p><h2 id="create-title">Create a community</h2><p class="muted" id="create-desc">Give your people a place to gather.</p><label id="create-name-label">Community name<input id="create-name" maxlength="48" required placeholder="e.g. The Studio"></label><label id="create-topic-label">Description<input id="create-topic" maxlength="100" placeholder="What's this space about?"></label><button class="primary-btn full" id="create-submit" value="default">Create</button></form></dialog>
+  <dialog id="profile-dialog" class="modal"><form method="dialog" id="profile-form"><button class="modal-close" value="cancel">×</button><p class="eyebrow">YOUR IDENTITY</p><h2>Edit profile</h2><label>Display name<input id="profile-name" maxlength="32" required></label><label>About you<input id="profile-bio" maxlength="120" placeholder="A little about yourself"></label><button class="primary-btn full" id="profile-save" value="default">Save profile</button></form></dialog>
+  <dialog id="search-dialog" class="modal"><form method="dialog" id="search-form"><button class="modal-close" value="cancel">×</button><p class="eyebrow">FIND THE MOMENT</p><h2>Search this channel</h2><input id="search-input" placeholder="Search messages..." autocomplete="off"><div id="search-results" class="search-results"></div></form></dialog>
+  <script type="module" src="js/app.js"></script>
+</body></html>
